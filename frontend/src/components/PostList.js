@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 
 /*글목록 */
+/*브랜치 생성 연습용 주석 */
 function PostList({ onSelectPost, onCreate, refresh }) {
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(0);
