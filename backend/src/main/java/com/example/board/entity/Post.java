@@ -3,6 +3,8 @@ package com.example.board.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @Setter
@@ -20,4 +22,8 @@ public class Post {
     private String content;
 
     private String author;
+
+    private Integer viewCount = 0;
+
+    private LocalDateTime createdAt;
 }

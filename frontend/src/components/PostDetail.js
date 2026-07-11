@@ -6,9 +6,14 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
   const [post, setPost] = useState(null);
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/posts/${postId}`)
-      .then(res => setPost(res.data))
-      .catch(err => console.error(err));
+    axios.post(`http://localhost:8080/posts/${postId}/view`)
+    .then(() => {
+      return axios.get(`http://localhost:8080/posts/${postId}`)
+    })
+    .then(res => {
+      setPost(res.data);
+    })
+    .catch(err => console.error(err));
   }, [postId]);
 
   if (!post) return <div>로딩중...</div>;

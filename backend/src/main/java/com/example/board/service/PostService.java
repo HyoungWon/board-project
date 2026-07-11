@@ -1,5 +1,7 @@
 package com.example.board.service;
 
+import com.example.board.dto.PostCreateRequest;
+import com.example.board.dto.PostUpdateRequest;
 import com.example.board.entity.Post;
 import com.example.board.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -18,12 +21,22 @@ public class PostService {
     private final PostRepository postRepository;
 
     // CREATE
-    public Post createPost(Post post) {
+    public Post createPost(PostCreateRequest request) {
+
+        Post post = new Post();
+
+        post.setTitle(request.getTitle());
+        post.setContent(request.getContent());
+        post.setAuthor(request.getAuthor());
+
+        post.setViewCount(0);
+        post.setCreatedAt(LocalDateTime.now());
+
         return postRepository.save(post);
     }
 
     // READ (전체)
-    public Page<Post> getPosts(int page) {
+    public Page<Post> getPosts(int page, String keyword) {
 
         Pageable pageable = PageRequest.of(
                 page,
@@ -31,28 +44,41 @@ public class PostService {
                 Sort.by(Sort.Direction.DESC, "id")
         );
 
-        return postRepository.findAll(pageable);
+        if(keyword == null || keyword.trim().isEmpty()){
+            return postRepository.findAll(pageable);
+        }
+
+        return postRepository.findByTitleContaining(keyword, pageable);
 
     }
 
     // READ (단일)
     public Post getPost(Long id) {
-        return postRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+        return postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
+
     }
 
     // UPDATE
-    public Post updatePost(Long id, Post updatedPost) {
+    public Post updatePost(Long id, PostUpdateRequest request) {
         Post post = getPost(id);
-        post.setTitle(updatedPost.getTitle());
-        post.setContent(updatedPost.getContent());
-        post.setAuthor(updatedPost.getAuthor());
+        post.setTitle(request.getTitle());
+        post.setContent(request.getContent());
+        post.setAuthor(request.getAuthor());
         return postRepository.save(post);
     }
 
     // DELETE
     public void deletePost(Long id) {
         postRepository.deleteById(id);
+    }
+
+    // 조회수 증가 메서드
+    public void increaseViewCount(Long id) {
+        Post post = postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
+
+        post.setViewCount(post.getViewCount() + 1);
+
+        postRepository.save(post);
     }
 
 }

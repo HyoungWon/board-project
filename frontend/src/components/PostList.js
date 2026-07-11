@@ -7,14 +7,16 @@ function PostList({ onSelectPost, onCreate, refresh }) {
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [keyword, setKeyword] = useState("");
+  const [searchKeyword, setSearchKeyword] = useState("");
   const pageBlockSize = 5;
 
   useEffect(() => {
     fetchPosts();
-  }, [refresh, page]);
+  }, [refresh, page, searchKeyword]);
 
   const fetchPosts = () => {
-  axios.get(`http://localhost:8080/posts?page=${page}`)
+  axios.get(`http://localhost:8080/posts?page=${page}&keyword=${searchKeyword}`)
     .then(res => {
       console.log("---------------------",res.data);
       setPosts(res.data.content);
@@ -36,10 +38,36 @@ function PostList({ onSelectPost, onCreate, refresh }) {
     <div>
       <h2>게시글 목록</h2>
       <button onClick={onCreate}>글 작성하기</button>
+      <div style={{ margin: "15px 0" }}>
+        <input
+          type="text"
+          placeholder="제목 검색"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            setSearchKeyword(keyword);
+            setPage(0);
+          }
+          }}
+        />
+
+        <button
+          onClick={() => {
+            setSearchKeyword(keyword);
+            setPage(0);
+          }}
+        >
+          검색
+        </button>
+      </div>
       <ul>
         {posts.map(post => (
           <li key={post.id} onClick={() => onSelectPost(post.id)}>
             {post.id} {post.title} - {post.author}
+            <span style={{ marginLeft: "10px", color: "gray"}}>
+              {post.viewCount}
+            </span>
           </li>
         ))}
       </ul>
