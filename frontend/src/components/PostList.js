@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import formatDate from "../utils/dateUtils";
+import "../PostList.css";
 
 /*글목록 */
-/*브랜치 생성 연습용 주석 */
 function PostList({ onSelectPost, onCreate, refresh }) {
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(0);
@@ -61,16 +62,48 @@ function PostList({ onSelectPost, onCreate, refresh }) {
           검색
         </button>
       </div>
-      <ul>
-        {posts.map(post => (
-          <li key={post.id} onClick={() => onSelectPost(post.id)}>
-            {post.id} {post.title} - {post.author}
-            <span style={{ marginLeft: "10px", color: "gray"}}>
-              {post.viewCount}
-            </span>
-          </li>
-        ))}
-      </ul>
+
+      <table
+        className="post-table"
+        border="1"
+        cellPadding="10"
+        >
+          <thead>
+            <tr>
+              <th width="8%">번호</th>
+              <th >제목</th>
+              <th width="15%">작성자</th>
+              <th width="20%">작성일</th>
+              <th width="10%">조회수</th>
+            </tr>
+          </thead>
+          <tbody>
+            {posts.map(post => (
+              <tr
+                key={post.id}
+              >
+                <td align="center">{post.id}</td>
+
+                <td
+                 className="post-title"
+                 onClick={() => onSelectPost(post.id)} 
+                >
+                  {post.title}
+                </td>
+
+                <td align="center">{post.author}</td>
+
+                <td align="center">
+                  {formatDate(post.createdAt)}
+                </td>
+
+                <td align="center">
+                  {post.viewCount}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+      </table>
       <div style={{ marginTop: "20px" }}>
   <button
     disabled={currentBlock === 0}

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import formatDate from "../utils/dateUtils";
 
 /*글 상세페이지 */
 function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
@@ -34,6 +35,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
       <h2>{post.title}</h2>
       <p>{post.content}</p>
       <p>작성자: {post.author}</p>
+      <p>작성일: {formatDate(post.createdAt)}</p>
       <button onClick={() => onEdit(postId)}>수정</button>
       <button onClick={handleDelete}>삭제</button>
       <button onClick={onBack}>뒤로가기</button>
