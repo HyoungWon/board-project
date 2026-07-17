@@ -1,27 +1,31 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import formatDate from "../utils/dateUtils";
+import "../PostList.css";
 
 /*글목록 */
-/*브랜치 생성 연습용 주석 */
 function PostList({ onSelectPost, onCreate, refresh }) {
   const [posts, setPosts] = useState([]);
+  console.log("posts =", posts);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [keyword, setKeyword] = useState("");
+  const [searchKeyword, setSearchKeyword] = useState("");
   const pageBlockSize = 5;
 
   useEffect(() => {
     fetchPosts();
-  }, [refresh, page]);
+  }, [refresh, page, searchKeyword]);
 
   const fetchPosts = () => {
-  axios.get(`http://localhost:8080/posts?page=${page}`)
+  axios
+    .get(`http://localhost:8080/posts?page=${page}&keyword=${searchKeyword}`)
     .then(res => {
-      console.log("---------------------",res.data);
       setPosts(res.data.content);
       setTotalPages(res.data.totalPages);
     })
     .catch(err => console.error(err));
-  };
+};
 
   const currentBlock = Math.floor(page / pageBlockSize);
 
@@ -36,13 +40,71 @@ function PostList({ onSelectPost, onCreate, refresh }) {
     <div>
       <h2>게시글 목록</h2>
       <button onClick={onCreate}>글 작성하기</button>
-      <ul>
-        {posts.map(post => (
-          <li key={post.id} onClick={() => onSelectPost(post.id)}>
-            {post.id} {post.title} - {post.author}
-          </li>
-        ))}
-      </ul>
+      <div style={{ margin: "15px 0" }}>
+        <input
+          type="text"
+          placeholder="제목 검색"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            setSearchKeyword(keyword);
+            setPage(0);
+          }
+          }}
+        />
+
+        <button
+          onClick={() => {
+            setSearchKeyword(keyword);
+            setPage(0);
+          }}
+        >
+          검색
+        </button>
+      </div>
+
+      <table
+        className="post-table"
+        border="1"
+        cellPadding="10"
+        >
+          <thead>
+            <tr>
+              <th width="8%">번호</th>
+              <th >제목</th>
+              <th width="15%">작성자</th>
+              <th width="20%">작성일</th>
+              <th width="10%">조회수</th>
+            </tr>
+          </thead>
+          <tbody>
+            {posts.map(post => (
+              <tr
+                key={post.id}
+              >
+                <td align="center">{post.id}</td>
+
+                <td
+                 className="post-title"
+                 onClick={() => onSelectPost(post.id)} 
+                >
+                  {post.title}
+                </td>
+
+                <td align="center">{post.author}</td>
+
+                <td align="center">
+                  {formatDate(post.createdAt)}
+                </td>
+
+                <td align="center">
+                  {post.viewCount}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+      </table>
       <div style={{ marginTop: "20px" }}>
   <button
     disabled={currentBlock === 0}

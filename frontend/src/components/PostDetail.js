@@ -1,18 +1,62 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import formatDate from "../utils/dateUtils";
 
 /*글 상세페이지 */
 function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
   const [post, setPost] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [commentAuthor, setCommentAuthor] = useState("");
+  const [commentContent, setCommentContent] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editingAuthor, setEditingAuthor] = useState("");
+  const [editingContent, setEditingContent] = useState("");
+
+  function fetchComments () {
+    axios.get(`http://localhost:8080/posts/${postId}/comments`)
+      .then(res => {
+        setComments(res.data);
+    })
+    .catch(err => console.error(err));
+  };
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/posts/${postId}`)
-      .then(res => setPost(res.data))
-      .catch(err => console.error(err));
+    axios.post(`http://localhost:8080/posts/${postId}/view`)
+    .then(() => {
+      return axios.get(`http://localhost:8080/posts/${postId}`)
+    })
+    .then(res => {
+      setPost(res.data);
+    })
+    .catch(err => console.error(err));
+
+    fetchComments();
   }, [postId]);
 
   if (!post) return <div>로딩중...</div>;
 
+  const handleCommentSubmit = () => {
+
+  axios.post(
+    `http://localhost:8080/posts/${postId}/comments`,
+    {
+      author: commentAuthor,
+      content: commentContent
+    }
+  )
+  .then(() => {
+
+    setCommentAuthor("");
+    setCommentContent("");
+
+    fetchComments();
+
+  })
+  .catch(err => console.error(err));
+
+  };
+
+  //게시글 삭제
   const handleDelete = () => {
   if (!window.confirm("삭제할까요?")) return;
   axios.delete(`http://localhost:8080/posts/${postId}`)
@@ -22,15 +66,179 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
       onBack(); // 목록으로 이동
     })
     .catch(err => console.error(err));
-};
+  };
+
+  //댓글 수정
+  const startEditComment = (comment) => {
+
+  setEditingCommentId(comment.id);
+  setEditingAuthor(comment.author);
+  setEditingContent(comment.content);
+
+  };
+
+  const handleUpdateComment = () => {
+
+  axios.put(
+    `http://localhost:8080/posts/${postId}/comments/${editingCommentId}`,
+    {
+      author: editingAuthor,
+      content: editingContent
+    }
+  )
+  .then(() => {
+
+    setEditingCommentId(null);
+    setEditingAuthor("");
+    setEditingContent("");
+    fetchComments();
+
+  })
+  .catch(err => console.error(err));
+
+  };
+
+  //댓글 삭제
+  const handleDeleteComment = (commentId) => {
+
+  if (!window.confirm("댓글을 삭제하시겠습니까?")) return;
+
+  axios.delete(
+    `http://localhost:8080/posts/${postId}/comments/${commentId}`
+  )
+  .then(() => {
+
+    fetchComments();
+
+  })
+  .catch(err => console.error(err));
+
+  };
+
+
 
   return (
     <div>
       <h2>{post.title}</h2>
       <p>{post.content}</p>
       <p>작성자: {post.author}</p>
+      <p>작성일: {formatDate(post.createdAt)}</p>
       <button onClick={() => onEdit(postId)}>수정</button>
       <button onClick={handleDelete}>삭제</button>
+      <hr />
+      <h3>댓글</h3>
+      {
+        comments.map(comment => (
+
+          <div
+            key={comment.id}
+            style={{
+              borderBottom: "1px solid #ddd",
+              padding: "10px 0"
+            }}
+          >
+
+            {
+              editingCommentId === comment.id ?
+
+              <>
+
+                <input
+                  value={editingAuthor}
+                  onChange={(e) =>
+                    setEditingAuthor(e.target.value)
+                  }
+                />
+
+                <br /><br />
+
+                <textarea
+                  rows="4"
+                  cols="50"
+                  value={editingContent}
+                  onChange={(e) =>
+                    setEditingContent(e.target.value)
+                  }
+                />
+
+                <br /><br />
+
+                <button onClick={handleUpdateComment}>
+                  저장
+                </button>
+
+                <button
+                  onClick={() =>
+                    setEditingCommentId(null)
+                  }
+                >
+                  취소
+                </button>
+
+              </>
+
+              :
+
+              <>
+
+                <b>{comment.author}</b>
+
+                <p>{comment.content}</p>
+
+                <small>
+                  {formatDate(comment.createdAt)}
+                </small>
+
+                <br /><br />
+
+                <button
+                  onClick={() =>
+                    startEditComment(comment)
+                  }
+                >
+                  수정
+                </button>
+
+                <button
+                  onClick={() =>
+                    handleDeleteComment(comment.id)
+                  }
+                >
+                  삭제
+                </button>
+
+              </>
+
+            }
+
+          </div>
+
+        ))
+      }
+      <hr />
+      <h3>댓글 작성</h3>
+
+      <input
+        placeholder="작성자"
+        value={commentAuthor}
+        onChange={(e) =>
+          setCommentAuthor(e.target.value)
+        }
+      />
+      <br /><br />
+      <textarea
+        placeholder="댓글을 입력하세요."
+        rows="4"
+        cols="50"
+        value={commentContent}
+        onChange={(e) =>
+          setCommentContent(e.target.value)
+        }
+      />
+      <br /><br />
+      <button onClick={handleCommentSubmit}>
+        댓글 작성
+      </button>
       <button onClick={onBack}>뒤로가기</button>
     </div>
   );

@@ -1,5 +1,8 @@
 package com.example.board.service;
 
+import com.example.board.dto.PostCreateRequest;
+import com.example.board.dto.PostResponse;
+import com.example.board.dto.PostUpdateRequest;
 import com.example.board.entity.Post;
 import com.example.board.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
@@ -9,21 +12,37 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
 public class PostService {
+
     private final PostRepository postRepository;
 
-    // CREATE
-    public Post createPost(Post post) {
-        return postRepository.save(post);
+    /**
+     * CREATE
+     */
+    public PostResponse createPost(PostCreateRequest request) {
+
+        Post post = new Post();
+
+        post.setTitle(request.getTitle());
+        post.setContent(request.getContent());
+        post.setAuthor(request.getAuthor());
+
+        post.setViewCount(0);
+        post.setCreatedAt(LocalDateTime.now());
+
+        Post savedPost = postRepository.save(post);
+
+        return toResponse(savedPost);
     }
 
-    // READ (전체)
-    public Page<Post> getPosts(int page) {
+    /**
+     * 게시글 목록 조회
+     */
+    public Page<PostResponse> getPosts(int page, String keyword) {
 
         Pageable pageable = PageRequest.of(
                 page,
@@ -31,28 +50,87 @@ public class PostService {
                 Sort.by(Sort.Direction.DESC, "id")
         );
 
-        return postRepository.findAll(pageable);
+        Page<Post> posts;
 
+        if (keyword == null || keyword.trim().isEmpty()) {
+            posts = postRepository.findAll(pageable);
+        } else {
+            posts = postRepository.findByTitleContaining(keyword, pageable);
+        }
+
+        return posts.map(this::toResponse);
     }
 
-    // READ (단일)
-    public Post getPost(Long id) {
+    /**
+     * 게시글 상세조회
+     */
+    public PostResponse getPost(Long id) {
+
+        Post post = findPost(id);
+
+        return toResponse(post);
+    }
+
+    /**
+     * 게시글 수정
+     */
+    public PostResponse updatePost(Long id, PostUpdateRequest request) {
+
+        Post post = findPost(id);
+
+        post.setTitle(request.getTitle());
+        post.setContent(request.getContent());
+        post.setAuthor(request.getAuthor());
+
+        Post savedPost = postRepository.save(post);
+
+        return toResponse(savedPost);
+    }
+
+    /**
+     * 게시글 삭제
+     */
+    public void deletePost(Long id) {
+
+        Post post = findPost(id);
+
+        postRepository.delete(post);
+    }
+
+    /**
+     * 조회수 증가
+     */
+    public void increaseViewCount(Long id) {
+
+        Post post = findPost(id);
+
+        post.setViewCount(post.getViewCount() + 1);
+
+        postRepository.save(post);
+    }
+
+    /**
+     * Entity 조회
+     */
+    private Post findPost(Long id) {
+
         return postRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
     }
 
-    // UPDATE
-    public Post updatePost(Long id, Post updatedPost) {
-        Post post = getPost(id);
-        post.setTitle(updatedPost.getTitle());
-        post.setContent(updatedPost.getContent());
-        post.setAuthor(updatedPost.getAuthor());
-        return postRepository.save(post);
-    }
+    /**
+     * Entity -> DTO 변환
+     */
+    private PostResponse toResponse(Post post) {
 
-    // DELETE
-    public void deletePost(Long id) {
-        postRepository.deleteById(id);
+        return PostResponse.builder()
+                .id(post.getId())
+                .title(post.getTitle())
+                .content(post.getContent())
+                .author(post.getAuthor())
+                .viewCount(post.getViewCount())
+                .createdAt(post.getCreatedAt())
+                .build();
     }
 
 }
