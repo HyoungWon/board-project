@@ -1,6 +1,7 @@
 package com.example.board.controller;
 
 import com.example.board.dto.PostCreateRequest;
+import com.example.board.dto.PostResponse;
 import com.example.board.dto.PostUpdateRequest;
 import com.example.board.entity.Post;
 import com.example.board.service.PostService;
@@ -18,14 +19,16 @@ public class PostController {
 
     // CREATE
     @PostMapping
-    public Post createPost(@RequestBody PostCreateRequest request) {
+    public PostResponse createPost(
+            @RequestBody PostCreateRequest request
+    ) {
 
         return postService.createPost(request);
     }
 
     // READ (전체)
     @GetMapping
-    public Page<Post> getPosts(
+    public Page<PostResponse> getPosts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(required = false) String keyword
     ) {
@@ -34,7 +37,7 @@ public class PostController {
 
     // READ (단일)
     @GetMapping("/{id}")
-    public Post getPost(@PathVariable Long id) {
+    public PostResponse getPost(@PathVariable Long id) {
         return postService.getPost(id);
     }
 
@@ -46,7 +49,10 @@ public class PostController {
 
     // UPDATE
     @PutMapping("/{id}")
-    public Post updatePost(@PathVariable Long id, @RequestBody PostUpdateRequest request) {
+    public PostResponse updatePost(
+            @PathVariable Long id,
+            @RequestBody PostUpdateRequest request
+    ) {
 
         return postService.updatePost(id, request);
     }

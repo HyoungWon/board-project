@@ -6,6 +6,7 @@ import "../PostList.css";
 /*글목록 */
 function PostList({ onSelectPost, onCreate, refresh }) {
   const [posts, setPosts] = useState([]);
+  console.log("posts =", posts);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [keyword, setKeyword] = useState("");
@@ -17,14 +18,14 @@ function PostList({ onSelectPost, onCreate, refresh }) {
   }, [refresh, page, searchKeyword]);
 
   const fetchPosts = () => {
-  axios.get(`http://localhost:8080/posts?page=${page}&keyword=${searchKeyword}`)
+  axios
+    .get(`http://localhost:8080/posts?page=${page}&keyword=${searchKeyword}`)
     .then(res => {
-      console.log("---------------------",res.data);
       setPosts(res.data.content);
       setTotalPages(res.data.totalPages);
     })
     .catch(err => console.error(err));
-  };
+};
 
   const currentBlock = Math.floor(page / pageBlockSize);
 
