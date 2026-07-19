@@ -4,9 +4,8 @@ import formatDate from "../utils/dateUtils";
 import "../PostList.css";
 
 /*글목록 */
-function PostList({ onSelectPost, onCreate, refresh }) {
+function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUser, setLoginUser }) {
   const [posts, setPosts] = useState([]);
-  console.log("posts =", posts);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [keyword, setKeyword] = useState("");
@@ -25,6 +24,22 @@ function PostList({ onSelectPost, onCreate, refresh }) {
       setTotalPages(res.data.totalPages);
     })
     .catch(err => console.error(err));
+  };
+
+  const handleLogout = () => {
+
+    if (!window.confirm("로그아웃 하시겠습니까?")) {
+        return;
+    }
+
+    // 브라우저 저장 삭제
+    localStorage.removeItem("loginUser");
+
+    // React 상태 삭제
+    setLoginUser(null);
+
+    alert("로그아웃 되었습니다.");
+
 };
 
   const currentBlock = Math.floor(page / pageBlockSize);
@@ -39,6 +54,39 @@ function PostList({ onSelectPost, onCreate, refresh }) {
   return (
     <div>
       <h2>게시글 목록</h2>
+      {loginUser ? (
+
+          <div style={{ marginBottom: "15px" }}>
+
+              <b>{loginUser.nickname}</b>님 환영합니다.
+
+              <button
+                  style={{ marginLeft: "15px" }}
+                  onClick={handleLogout}
+              >
+                  로그아웃
+              </button>
+
+          </div>
+
+      ) : (
+
+          <div style={{ marginBottom: "15px" }}>
+
+              <button onClick={onSignup}>
+                  회원가입
+              </button>
+
+              <button
+                  onClick={onLogin}
+                  style={{ marginLeft: "10px" }}
+              >
+                  로그인
+              </button>
+
+          </div>
+
+      )}
       <button onClick={onCreate}>글 작성하기</button>
       <div style={{ margin: "15px 0" }}>
         <input
