@@ -13,18 +13,12 @@ public class CommentResponse {
 
     private Long id;
 
-    private String author;
+    private Long userId;
+
+    private String nickname;
 
     private String content;
 
     private LocalDateTime createdAt;
 
-    public static CommentResponse from(Comment comment) {
-        return CommentResponse.builder()
-                .id(comment.getId())
-                .author(comment.getAuthor())
-                .content(comment.getContent())
-                .createdAt(comment.getCreatedAt())
-                .build();
-    }
 }

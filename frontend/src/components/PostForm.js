@@ -3,10 +3,9 @@ import axios from "axios";
 import { useEffect } from "react";
 
 /*글작성 */
-function PostForm({ onSuccess, postId, onSaveSuccess, onBack  }) {
+function PostForm({ onSuccess, postId, onSaveSuccess, onBack, loginUser  }) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [author, setAuthor] = useState("");
 
   useEffect(() => {
   if (postId) {
@@ -14,7 +13,6 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack  }) {
       .then(res => {
         setTitle(res.data.title);
         setContent(res.data.content);
-        setAuthor(res.data.author);
       });
   }
   }, [postId]);
@@ -25,7 +23,6 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack  }) {
     axios.put(`http://localhost:8080/posts/${postId}`, {
       title,
       content,
-      author
     }).then(() => {
       alert("수정 완료!");
       onSaveSuccess();
@@ -36,7 +33,7 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack  }) {
     axios.post("http://localhost:8080/posts", {
       title,
       content,
-      author
+      userId: loginUser.id
     }).then(() => {
       alert("작성 완료!");
       onSaveSuccess();
@@ -50,12 +47,11 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack  }) {
   return (
     <div>
       <h2>글 작성</h2>
-      <input placeholder="제목" onChange={e => setTitle(e.target.value)} />
+      <input value={title} onChange={e => setTitle(e.target.value)} />
       <br />
-      <textarea placeholder="내용" onChange={e => setContent(e.target.value)} />
+      <textarea value={content} onChange={e => setContent(e.target.value)} />
       <br />
-      <input placeholder="작성자" onChange={e => setAuthor(e.target.value)} />
-      <br />
+      <p>작성자 : <b>{loginUser.nickname}</b></p>
       <button onClick={handleSubmit}>작성</button>
       <button onClick={onBack}>뒤로가기</button>
     </div>

@@ -4,7 +4,9 @@ import com.example.board.dto.PostCreateRequest;
 import com.example.board.dto.PostResponse;
 import com.example.board.dto.PostUpdateRequest;
 import com.example.board.entity.Post;
+import com.example.board.entity.User;
 import com.example.board.repository.PostRepository;
+import com.example.board.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,17 +21,20 @@ import java.time.LocalDateTime;
 public class PostService {
 
     private final PostRepository postRepository;
+    private final UserRepository userRepository;
 
     /**
      * CREATE
      */
     public PostResponse createPost(PostCreateRequest request) {
 
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new RuntimeException("사용자를 찾을 수 없습니다."));
         Post post = new Post();
 
         post.setTitle(request.getTitle());
         post.setContent(request.getContent());
-        post.setAuthor(request.getAuthor());
+
+        post.setUser(user);
 
         post.setViewCount(0);
         post.setCreatedAt(LocalDateTime.now());
@@ -76,11 +81,11 @@ public class PostService {
      */
     public PostResponse updatePost(Long id, PostUpdateRequest request) {
 
+
         Post post = findPost(id);
 
         post.setTitle(request.getTitle());
         post.setContent(request.getContent());
-        post.setAuthor(request.getAuthor());
 
         Post savedPost = postRepository.save(post);
 
@@ -127,7 +132,8 @@ public class PostService {
                 .id(post.getId())
                 .title(post.getTitle())
                 .content(post.getContent())
-                .author(post.getAuthor())
+                .userId(post.getUser().getId())
+                .nickname(post.getUser().getNickname())
                 .viewCount(post.getViewCount())
                 .createdAt(post.getCreatedAt())
                 .build();

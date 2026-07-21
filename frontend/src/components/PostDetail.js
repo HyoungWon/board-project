@@ -3,13 +3,11 @@ import axios from "axios";
 import formatDate from "../utils/dateUtils";
 
 /*글 상세페이지 */
-function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
+function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   const [post, setPost] = useState(null);
   const [comments, setComments] = useState([]);
-  const [commentAuthor, setCommentAuthor] = useState("");
   const [commentContent, setCommentContent] = useState("");
   const [editingCommentId, setEditingCommentId] = useState(null);
-  const [editingAuthor, setEditingAuthor] = useState("");
   const [editingContent, setEditingContent] = useState("");
 
   function fetchComments () {
@@ -40,13 +38,12 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
   axios.post(
     `http://localhost:8080/posts/${postId}/comments`,
     {
-      author: commentAuthor,
+      userId: loginUser.id,
       content: commentContent
     }
   )
   .then(() => {
 
-    setCommentAuthor("");
     setCommentContent("");
 
     fetchComments();
@@ -72,7 +69,6 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
   const startEditComment = (comment) => {
 
   setEditingCommentId(comment.id);
-  setEditingAuthor(comment.author);
   setEditingContent(comment.content);
 
   };
@@ -82,14 +78,12 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
   axios.put(
     `http://localhost:8080/posts/${postId}/comments/${editingCommentId}`,
     {
-      author: editingAuthor,
       content: editingContent
     }
   )
   .then(() => {
 
     setEditingCommentId(null);
-    setEditingAuthor("");
     setEditingContent("");
     fetchComments();
 
@@ -121,10 +115,26 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
     <div>
       <h2>{post.title}</h2>
       <p>{post.content}</p>
-      <p>작성자: {post.author}</p>
+      <p>작성자: {post.nickname}</p>
       <p>작성일: {formatDate(post.createdAt)}</p>
-      <button onClick={() => onEdit(postId)}>수정</button>
-      <button onClick={handleDelete}>삭제</button>
+      {loginUser &&
+      loginUser.id === post.userId && (
+
+      <>
+      <button
+      onClick={()=>onEdit(postId)}
+      >
+      수정
+      </button>
+
+      <button
+      onClick={handleDelete}
+      >
+      삭제
+      </button>
+      </>
+
+      )}
       <hr />
       <h3>댓글</h3>
       {
@@ -143,12 +153,9 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
 
               <>
 
-                <input
-                  value={editingAuthor}
-                  onChange={(e) =>
-                    setEditingAuthor(e.target.value)
-                  }
-                />
+                <p>
+                작성자 : {loginUser.nickname}
+                </p>
 
                 <br /><br />
 
@@ -181,7 +188,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
 
               <>
 
-                <b>{comment.author}</b>
+                <b>{comment.nickname}</b>
 
                 <p>{comment.content}</p>
 
@@ -191,21 +198,28 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
 
                 <br /><br />
 
-                <button
-                  onClick={() =>
-                    startEditComment(comment)
-                  }
-                >
-                  수정
-                </button>
+                {loginUser && loginUser.id === comment.userId && (
+                  <>
 
-                <button
+                  <button
                   onClick={() =>
-                    handleDeleteComment(comment.id)
-                  }
-                >
-                  삭제
-                </button>
+                      startEditComment(comment)
+                    }
+                  >
+                    수정
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      handleDeleteComment(comment.id)
+                    }
+                  >
+                    삭제
+                  </button>
+                    </>
+                )}
+                
+                
 
               </>
 
@@ -218,27 +232,31 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess }) {
       <hr />
       <h3>댓글 작성</h3>
 
-      <input
-        placeholder="작성자"
-        value={commentAuthor}
-        onChange={(e) =>
-          setCommentAuthor(e.target.value)
-        }
-      />
       <br /><br />
-      <textarea
-        placeholder="댓글을 입력하세요."
-        rows="4"
-        cols="50"
-        value={commentContent}
-        onChange={(e) =>
-          setCommentContent(e.target.value)
-        }
-      />
-      <br /><br />
-      <button onClick={handleCommentSubmit}>
-        댓글 작성
-      </button>
+
+      {loginUser ? (
+        <>
+        <textarea
+          placeholder="댓글을 입력하세요."
+          rows="4"
+          cols="50"
+          value={commentContent}
+          onChange={(e) =>
+            setCommentContent(e.target.value)
+          }
+        />
+        <br /><br />
+        <button onClick={handleCommentSubmit}>
+          댓글 작성
+        </button>
+        </>
+      ) : (
+        <p>
+        로그인 후 댓글을 작성할 수 있습니다.
+        </p>
+      )}
+
+      
       <button onClick={onBack}>뒤로가기</button>
     </div>
   );

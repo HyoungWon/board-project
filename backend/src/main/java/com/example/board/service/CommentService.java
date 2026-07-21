@@ -5,8 +5,10 @@ import com.example.board.dto.CommentResponse;
 import com.example.board.dto.CommentUpdateRequest;
 import com.example.board.entity.Comment;
 import com.example.board.entity.Post;
+import com.example.board.entity.User;
 import com.example.board.repository.CommentRepository;
 import com.example.board.repository.PostRepository;
+import com.example.board.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +21,7 @@ public class CommentService {
 
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
+    private final UserRepository userRepository;
 
     /**
      * 댓글 작성
@@ -28,17 +31,19 @@ public class CommentService {
             CommentCreateRequest request
     ) {
 
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException("사용자를 찾을 수 없습니다."));
         Post post = findPost(postId);
 
         Comment comment = new Comment();
-        comment.setAuthor(request.getAuthor());
+        comment.setUser(user);
         comment.setContent(request.getContent());
         comment.setCreatedAt(LocalDateTime.now());
         comment.setPost(post);
 
         Comment savedComment = commentRepository.save(comment);
 
-        return CommentResponse.from(savedComment);
+        return toResponse(savedComment);
     }
 
     /**
@@ -49,7 +54,7 @@ public class CommentService {
         return commentRepository
                 .findByPostIdOrderByIdAsc(postId)
                 .stream()
-                .map(CommentResponse::from)
+                .map(this::toResponse)
                 .toList();
 
     }
@@ -63,14 +68,13 @@ public class CommentService {
     ) {
 
         Comment comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new RuntimeException("Comment not found"));
+                .orElseThrow(() -> new RuntimeException("댓글이 없습니다."));
 
-        comment.setAuthor(request.getAuthor());
         comment.setContent(request.getContent());
 
         Comment saved = commentRepository.save(comment);
 
-        return CommentResponse.from(saved);
+        return toResponse(saved);
 
     }
 
@@ -92,4 +96,18 @@ public class CommentService {
                 .orElseThrow(() -> new RuntimeException("게시글이 없습니다."));
 
     }
+    /**
+     * Entity -> DTO 변환
+     */
+    private CommentResponse toResponse(Comment comment) {
+
+        return CommentResponse.builder()
+                .id(comment.getId())
+                .content(comment.getContent())
+                .userId(comment.getUser().getId())
+                .nickname(comment.getUser().getNickname())
+                .createdAt(comment.getCreatedAt())
+                .build();
+    }
+
 }

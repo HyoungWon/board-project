@@ -87,7 +87,9 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
           </div>
 
       )}
-      <button onClick={onCreate}>글 작성하기</button>
+      {loginUser && (
+        <button onClick={onCreate}>글 작성하기</button>
+      )}
       <div style={{ margin: "15px 0" }}>
         <input
           type="text"
