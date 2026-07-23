@@ -47,6 +47,7 @@ function App() {
     return (
       <PostDetail
         postId={selectedId}
+        loginUser={loginUser}
         onBack={() => setPage("list")}
         onEdit={(id) => {
           setEditId(id);
@@ -60,6 +61,7 @@ function App() {
   if (page === "create") {
     return (
       <PostForm
+        loginUser={loginUser}
         onSuccess={() => setPage("list")}
         onSaveSuccess={() => setRefresh(prev => !prev)}
         onBack={() => setPage("list")}
@@ -71,6 +73,7 @@ function App() {
   return (
     <PostForm
       postId={editId}
+      loginUser={loginUser}
       onSuccess={() => setPage("list")}
       onSaveSuccess={() => setRefresh(prev => !prev)}
       onBack={() => setPage("list")}

@@ -11,5 +11,5 @@ public class PostCreateRequest {
 
     private String content;
 
-    private String author;
+    private Long userId;
 }

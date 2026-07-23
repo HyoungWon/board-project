@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 
+//로그인화면
 function LoginForm({ onBack, setLoginUser }) {
 
   const [loginId, setLoginId] = useState("");

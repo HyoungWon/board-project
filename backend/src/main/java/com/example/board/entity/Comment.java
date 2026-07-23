@@ -18,7 +18,9 @@ public class Comment {
     @GeneratedValue( strategy = GenerationType.IDENTITY )
     private long id;
 
-    private String author;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @Column(columnDefinition = "TEXT")
     private String content;

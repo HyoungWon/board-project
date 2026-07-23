@@ -15,7 +15,9 @@ public class PostResponse {
 
     private String content;
 
-    private String author;
+    private Long userId;
+
+    private String nickname;
 
     private Integer viewCount;
 
