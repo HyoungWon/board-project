@@ -14,7 +14,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 
 @Service
@@ -23,20 +25,21 @@ public class PostService {
 
     private final PostRepository postRepository;
     private final UserRepository userRepository;
+    private final FileService fileService;
 
     /**
      * CREATE
      */
-    public PostResponse createPost(PostCreateRequest request, Long userId) {
+    public PostResponse createPost(PostCreateRequest request, MultipartFile image, Long userId) throws IOException {
 
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
         Post post = new Post();
 
         post.setTitle(request.getTitle());
         post.setContent(request.getContent());
-
         post.setUser(user);
-
+        String imageUrl = fileService.saveFile(image);
+        post.setImageUrl(imageUrl);
         post.setViewCount(0);
         post.setCreatedAt(LocalDateTime.now());
 
@@ -140,6 +143,7 @@ public class PostService {
                 .id(post.getId())
                 .title(post.getTitle())
                 .content(post.getContent())
+                .imageUrl(post.getImageUrl())
                 .userId(post.getUser().getId())
                 .nickname(post.getUser().getNickname())
                 .viewCount(post.getViewCount())

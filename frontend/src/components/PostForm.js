@@ -6,6 +6,7 @@ import { useEffect } from "react";
 function PostForm({ onSuccess, postId, onSaveSuccess, onBack, loginUser  }) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [image, setImage] = useState(null);
 
   useEffect(() => {
   if (postId) {
@@ -30,10 +31,28 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack, loginUser  }) {
     });
   } else {
     // 생성
-    axios.post("/posts", {
-      title,
-      content,
-    }).then(() => {
+    const formData = new FormData();
+    formData.append(
+      "post",
+       new Blob(
+        [
+          JSON.stringify({
+            title,
+            content
+          })
+        ],
+        {
+          type:"application/json"
+        }
+       )
+      );
+      if(image) {
+        formData.append("image", image);
+      }
+    axios.post(
+      "/posts",
+      formData
+    ).then(() => {
       alert("작성 완료!");
       onSaveSuccess();
       onSuccess();
@@ -49,6 +68,12 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack, loginUser  }) {
       <input value={title} onChange={e => setTitle(e.target.value)} />
       <br />
       <textarea value={content} onChange={e => setContent(e.target.value)} />
+      <br />
+      <br />
+      <input type="file" accept="image/*" onChange={(e) => setImage(e.target.files[0])}/>
+      {image && (
+        <img src={URL.createObjectURL(image)} alt="preview" width="250" />
+      )}
       <br />
       <p>작성자 : <b>{loginUser.nickname}</b></p>
       <button onClick={handleSubmit}>작성</button>

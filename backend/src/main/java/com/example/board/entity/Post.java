@@ -23,6 +23,8 @@ public class Post {
     @Column(columnDefinition = "TEXT")
     private String content;
 
+    private String imageUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;

@@ -113,6 +113,17 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   return (
     <div>
       <h2>{post.title}</h2>
+      {post.imageUrl && (
+        <img
+            src={`http://localhost:8080${post.imageUrl}`}
+            alt="게시글 이미지"
+            style={{
+                maxWidth: "500px",
+                display: "block",
+                marginBottom: "20px"
+            }}
+        />
+    )}
       <p>{post.content}</p>
       <p>작성자: {post.nickname}</p>
       <p>작성일: {formatDate(post.createdAt)}</p>

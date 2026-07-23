@@ -45,7 +45,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/users/signup",
                                 "/users/login",
-                                "/users/check-login-id"
+                                "/users/check-login-id",
+                                "/users/refresh"
                         ).permitAll()
 
                         // 게시글 조회
@@ -58,6 +59,12 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/posts/*/comments"
+                        ).permitAll()
+
+                        // 업로드
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/upload/**"
                         ).permitAll()
 
                         // 나머지는 로그인 필요

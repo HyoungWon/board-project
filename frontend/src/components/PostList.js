@@ -18,7 +18,7 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
 
   const fetchPosts = () => {
   axios
-    .get(`http://localhost:8080/posts?page=${page}&keyword=${searchKeyword}`)
+    .get(`/posts?page=${page}&keyword=${searchKeyword}`)
     .then(res => {
       setPosts(res.data.content);
       setTotalPages(res.data.totalPages);
@@ -32,15 +32,24 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
         return;
     }
 
-    // 브라우저 저장 삭제
-    localStorage.removeItem("loginUser");
+    axios.post("/users/logout", {
+        refreshToken: localStorage.getItem("refreshToken")
+    })
+    .finally(() => {
 
-    // React 상태 삭제
-    setLoginUser(null);
+        localStorage.removeItem("loginUser");
 
-    alert("로그아웃 되었습니다.");
+        localStorage.removeItem("accessToken");
 
-};
+        localStorage.removeItem("refreshToken");
+
+        setLoginUser(null);
+
+        alert("로그아웃 되었습니다.");
+
+    });
+
+  };
 
   const currentBlock = Math.floor(page / pageBlockSize);
 
@@ -139,9 +148,18 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
                  className="post-title"
                  onClick={() => onSelectPost(post.id)} 
                 >
+                  {post.imageUrl && (
+                    <img
+                        src={`http://localhost:8080${post.imageUrl}`}
+                        width="70"
+                    />
+                  )}
+                  <br/>
                   {post.title}
                 </td>
-
+                
+                  
+                
                 <td align="center">{post.nickname}</td>
 
                 <td align="center">
