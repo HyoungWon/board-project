@@ -34,5 +34,8 @@ public class User {
     @OneToMany(mappedBy = "user")
     private List<Comment> comments = new ArrayList<>();
 
+    @OneToOne(mappedBy = "user")
+    private RefreshToken refreshToken;
+
 
 }

@@ -12,4 +12,8 @@ public class LoginResponse {
     private String loginId;
 
     private String nickname;
+
+    private String token;
+
+    private String refreshToken;
 }

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import axios from "../api/axios";
 
 //로그인화면
 function LoginForm({ onBack, setLoginUser }) {
@@ -15,7 +15,7 @@ function LoginForm({ onBack, setLoginUser }) {
     }
 
     axios.post(
-      "http://localhost:8080/users/login",
+      "/users/login",
       {
         loginId,
         password
@@ -26,6 +26,16 @@ function LoginForm({ onBack, setLoginUser }) {
         localStorage.setItem(
             "loginUser",
             JSON.stringify(res.data)
+        );
+
+        localStorage.setItem(
+          "accessToken",
+          res.data.token
+        );
+
+        localStorage.setItem(
+          "refreshToken",
+          res.data.refreshToken
         );
 
         // React 상태 저장

@@ -4,9 +4,12 @@ import com.example.board.dto.PostCreateRequest;
 import com.example.board.dto.PostResponse;
 import com.example.board.dto.PostUpdateRequest;
 import com.example.board.entity.Post;
+import com.example.board.security.CustomUserDetails;
 import com.example.board.service.PostService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,10 +23,11 @@ public class PostController {
     // CREATE
     @PostMapping
     public PostResponse createPost(
-            @RequestBody PostCreateRequest request
+            @Valid @RequestBody PostCreateRequest request, Authentication authentication
     ) {
 
-        return postService.createPost(request);
+        CustomUserDetails loginUser = (CustomUserDetails) authentication.getPrincipal();
+        return postService.createPost(request, loginUser.getUserId());
     }
 
     // READ (전체)
@@ -51,16 +55,26 @@ public class PostController {
     @PutMapping("/{id}")
     public PostResponse updatePost(
             @PathVariable Long id,
-            @RequestBody PostUpdateRequest request
+            @Valid @RequestBody PostUpdateRequest request,
+            Authentication authentication
     ) {
 
-        return postService.updatePost(id, request);
+        CustomUserDetails loginUser = (CustomUserDetails) authentication.getPrincipal();
+
+        return postService.updatePost(
+                id,
+                request,
+                loginUser.getUserId()
+        );
     }
 
     // DELETE
     @DeleteMapping("/{id}")
-    public void deletePost(@PathVariable Long id) {
-        postService.deletePost(id);
+    public void deletePost(@PathVariable Long id, Authentication authentication
+    ) {
+        CustomUserDetails loginUser = (CustomUserDetails) authentication.getPrincipal();
+
+        postService.deletePost(id, loginUser.getUserId());
     }
 
 }
