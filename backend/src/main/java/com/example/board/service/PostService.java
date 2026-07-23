@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -26,9 +27,9 @@ public class PostService {
     /**
      * CREATE
      */
-    public PostResponse createPost(PostCreateRequest request) {
+    public PostResponse createPost(PostCreateRequest request, Long userId) {
 
-        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new RuntimeException("사용자를 찾을 수 없습니다."));
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
         Post post = new Post();
 
         post.setTitle(request.getTitle());
@@ -79,10 +80,14 @@ public class PostService {
     /**
      * 게시글 수정
      */
-    public PostResponse updatePost(Long id, PostUpdateRequest request) {
+    public PostResponse updatePost(Long id, PostUpdateRequest request, Long userId) {
 
 
         Post post = findPost(id);
+
+        if (!post.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException("수정 권한이 없습니다.");
+        }
 
         post.setTitle(request.getTitle());
         post.setContent(request.getContent());
@@ -95,10 +100,13 @@ public class PostService {
     /**
      * 게시글 삭제
      */
-    public void deletePost(Long id) {
+    public void deletePost(Long id, Long userId) {
 
         Post post = findPost(id);
 
+        if (!post.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException("삭제 권한이 없습니다.");
+        }
         postRepository.delete(post);
     }
 
@@ -120,7 +128,7 @@ public class PostService {
     private Post findPost(Long id) {
 
         return postRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Post not found"));
     }
 
     /**

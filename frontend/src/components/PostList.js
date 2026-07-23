@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import axios from "../api/axios";
 import formatDate from "../utils/dateUtils";
 import "../PostList.css";
 
@@ -142,7 +142,7 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
                   {post.title}
                 </td>
 
-                <td align="center">{post.author}</td>
+                <td align="center">{post.nickname}</td>
 
                 <td align="center">
                   {formatDate(post.createdAt)}

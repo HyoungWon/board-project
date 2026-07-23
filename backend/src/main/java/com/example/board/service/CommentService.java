@@ -10,6 +10,7 @@ import com.example.board.repository.CommentRepository;
 import com.example.board.repository.PostRepository;
 import com.example.board.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -28,11 +29,12 @@ public class CommentService {
      */
     public CommentResponse createComment(
             Long postId,
-            CommentCreateRequest request
+            CommentCreateRequest request,
+            Long userId
     ) {
 
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException("사용자를 찾을 수 없습니다."));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
         Post post = findPost(postId);
 
         Comment comment = new Comment();
@@ -64,11 +66,16 @@ public class CommentService {
      */
     public CommentResponse updateComment(
             Long commentId,
-            CommentUpdateRequest request
+            CommentUpdateRequest request,
+            Long userId
     ) {
 
         Comment comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new RuntimeException("댓글이 없습니다."));
+                .orElseThrow(() -> new IllegalArgumentException("댓글이 없습니다."));
+
+        if (!comment.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException("수정 권한이 없습니다.");
+        }
 
         comment.setContent(request.getContent());
 
@@ -81,9 +88,19 @@ public class CommentService {
     /**
      * 댓글 삭제
      */
-    public void deleteComment(Long commentId) {
+    public void deleteComment(Long commentId, Long userId) {
 
-        commentRepository.deleteById(commentId);
+        Comment comment =
+                commentRepository.findById(commentId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("댓글이 없습니다."));
+
+        if (!comment.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException("삭제 권한이 없습니다.");
+        }
+
+
+        commentRepository.delete(comment);
 
     }
 
@@ -93,7 +110,7 @@ public class CommentService {
     private Post findPost(Long postId) {
 
         return postRepository.findById(postId)
-                .orElseThrow(() -> new RuntimeException("게시글이 없습니다."));
+                .orElseThrow(() -> new IllegalArgumentException("게시글이 없습니다."));
 
     }
     /**

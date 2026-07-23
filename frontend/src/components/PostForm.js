@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import axios from "../api/axios";
 import { useEffect } from "react";
 
 /*글작성 */
@@ -9,7 +9,7 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack, loginUser  }) {
 
   useEffect(() => {
   if (postId) {
-    axios.get(`http://localhost:8080/posts/${postId}`)
+    axios.get(`/posts/${postId}`)
       .then(res => {
         setTitle(res.data.title);
         setContent(res.data.content);
@@ -20,7 +20,7 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack, loginUser  }) {
   const handleSubmit = () => {
   if (postId) {
     // 수정
-    axios.put(`http://localhost:8080/posts/${postId}`, {
+    axios.put(`/posts/${postId}`, {
       title,
       content,
     }).then(() => {
@@ -30,10 +30,9 @@ function PostForm({ onSuccess, postId, onSaveSuccess, onBack, loginUser  }) {
     });
   } else {
     // 생성
-    axios.post("http://localhost:8080/posts", {
+    axios.post("/posts", {
       title,
       content,
-      userId: loginUser.id
     }).then(() => {
       alert("작성 완료!");
       onSaveSuccess();

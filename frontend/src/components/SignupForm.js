@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import axios from "../api/axios";
 
 function SignupForm({ onBack }) {
 
@@ -34,7 +34,7 @@ function SignupForm({ onBack }) {
         }
 
         axios.post(
-            "http://localhost:8080/users/signup",
+            "/users/signup",
             {
                 loginId,
                 password,
@@ -67,7 +67,7 @@ function SignupForm({ onBack }) {
 
     axios
         .get(
-            `http://localhost:8080/users/check?loginId=${loginId}`
+            `/users/check?loginId=${loginId}`
         )
         .then(res => {
 

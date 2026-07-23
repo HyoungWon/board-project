@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import axios from "../api/axios";
 import formatDate from "../utils/dateUtils";
 
 /*글 상세페이지 */
@@ -11,7 +11,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   const [editingContent, setEditingContent] = useState("");
 
   function fetchComments () {
-    axios.get(`http://localhost:8080/posts/${postId}/comments`)
+    axios.get(`/posts/${postId}/comments`)
       .then(res => {
         setComments(res.data);
     })
@@ -19,9 +19,9 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   };
 
   useEffect(() => {
-    axios.post(`http://localhost:8080/posts/${postId}/view`)
+    axios.post(`/posts/${postId}/view`)
     .then(() => {
-      return axios.get(`http://localhost:8080/posts/${postId}`)
+      return axios.get(`/posts/${postId}`)
     })
     .then(res => {
       setPost(res.data);
@@ -36,9 +36,8 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   const handleCommentSubmit = () => {
 
   axios.post(
-    `http://localhost:8080/posts/${postId}/comments`,
+    `/posts/${postId}/comments`,
     {
-      userId: loginUser.id,
       content: commentContent
     }
   )
@@ -56,7 +55,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   //게시글 삭제
   const handleDelete = () => {
   if (!window.confirm("삭제할까요?")) return;
-  axios.delete(`http://localhost:8080/posts/${postId}`)
+  axios.delete(`/posts/${postId}`)
     .then(() => {
       alert("삭제 완료!");
       onDeleteSuccess();
@@ -76,7 +75,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   const handleUpdateComment = () => {
 
   axios.put(
-    `http://localhost:8080/posts/${postId}/comments/${editingCommentId}`,
+    `/posts/${postId}/comments/${editingCommentId}`,
     {
       content: editingContent
     }
@@ -98,7 +97,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   if (!window.confirm("댓글을 삭제하시겠습니까?")) return;
 
   axios.delete(
-    `http://localhost:8080/posts/${postId}/comments/${commentId}`
+    `/posts/${postId}/comments/${commentId}`
   )
   .then(() => {
 
