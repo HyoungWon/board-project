@@ -4,6 +4,10 @@ import PostDetail from './components/PostDetail';
 import PostForm from './components/PostForm';
 import SignupForm from "./components/SignupForm";
 import LoginForm from "./components/LoginForm";
+import "./styles/common.css";
+import "./styles/button.css";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 function App() {
   const [page, setPage] = useState("list");
@@ -11,6 +15,7 @@ function App() {
   const [editId, setEditId] = useState(null);
   const [refresh, setRefresh] = useState(false);
   const [loginUser, setLoginUser] = useState(null);
+  let content;
   useEffect(() => {
 
     const savedUser =
@@ -27,7 +32,7 @@ function App() {
   }, []);
 
   if (page === "list") {
-    return (
+    content = (
       <PostList
         refresh={refresh} 
         loginUser={loginUser}
@@ -44,7 +49,7 @@ function App() {
   }
 
   if (page === "detail") {
-    return (
+    content = (
       <PostDetail
         postId={selectedId}
         loginUser={loginUser}
@@ -59,7 +64,7 @@ function App() {
   }
 
   if (page === "create") {
-    return (
+    content = (
       <PostForm
         loginUser={loginUser}
         onSuccess={() => setPage("list")}
@@ -70,31 +75,46 @@ function App() {
   }
 
   if (page === "edit") {
-  return (
-    <PostForm
-      postId={editId}
-      loginUser={loginUser}
-      onSuccess={() => setPage("list")}
-      onSaveSuccess={() => setRefresh(prev => !prev)}
-      onBack={() => setPage("list")}
-    />
-  );
+    content = (
+      <PostForm
+        postId={editId}
+        loginUser={loginUser}
+        onSuccess={() => setPage("list")}
+        onSaveSuccess={() => setRefresh(prev => !prev)}
+        onBack={() => setPage("list")}
+      />
+    );
   }
 
   if(page === "signup") {
-    return (
+    content = (
       <SignupForm onBack={() => setPage("list")}></SignupForm>
     );
   }
 
   if (page === "login") {
+    content = (
+      <LoginForm
+        onBack={() => setPage("list")}
+        setLoginUser={setLoginUser}
+      />
+    );
+  }
+
   return (
-    <LoginForm
-      onBack={() => setPage("list")}
-      setLoginUser={setLoginUser}
-    />
-  );
-}
+        <>
+            {content}
+
+            <ToastContainer
+                position="top-center"
+                autoClose={2000}
+                newestOnTop
+                closeOnClick
+                pauseOnHover
+                theme="colored"
+            />
+        </>
+    );
   
 }
 

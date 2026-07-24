@@ -1,0 +1,144 @@
+.detail-container{
+    max-width:900px;
+    margin:40px auto;
+    background:white;
+    padding:35px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+}
+
+.detail-title{
+    font-size:34px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.detail-info{
+    display:flex;
+    gap:20px;
+    color:#777;
+    margin-bottom:25px;
+    font-size:15px;
+}
+
+.detail-image{
+    width:100%;
+    max-height:550px;
+    object-fit:cover;
+    border-radius:10px;
+    margin-bottom:30px;
+}
+
+.detail-content{
+    font-size:17px;
+    line-height:1.8;
+    white-space:pre-wrap;
+    margin-bottom:40px;
+}
+
+.comment-title{
+    font-size:24px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.comment-card{
+    border:1px solid #e5e5e5;
+    border-radius:10px;
+    padding:18px;
+    margin-bottom:15px;
+    background:#fafafa;
+}
+
+.comment-header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:12px;
+}
+
+.comment-content{
+    font-size:15px;
+    margin-bottom:10px;
+}
+
+.comment-footer{
+    color:#999;
+    font-size:13px;
+}
+
+.comment-editor{
+
+    margin-top:30px;
+
+}
+
+.comment-editor button{
+
+    margin-top:15px;
+
+    float:right;
+
+}
+
+.comment-editor::after{
+
+    content:"";
+
+    display:block;
+
+    clear:both;
+
+}
+
+.detail-button-group{
+    display:flex;
+    gap:10px;
+    margin-bottom:30px;
+}
+
+.comment-actions{
+    display:flex;
+    gap:8px;
+    margin-top:15px;
+}
+
+.comment-editor{
+    margin-top:30px;
+}
+
+.comment-editor-buttons{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:15px;
+}
+
+.comment-textarea{
+    min-height:120px;
+}
+
+.comment-login-message{
+    margin-top:20px;
+    color:#777;
+    text-align:center;
+}
+
+.comment-edit{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.comment-edit-author{
+    font-weight:600;
+}
+
+.comment-edit-buttons{
+    display:flex;
+    gap:10px;
+}
+
+.detail-footer{
+    margin-top:40px;
+    display:flex;
+    justify-content:flex-end;
+}
