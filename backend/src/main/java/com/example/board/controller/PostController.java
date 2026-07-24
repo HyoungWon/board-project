@@ -59,18 +59,22 @@ public class PostController {
     }
 
     // UPDATE
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = "multipart/form-data")
     public PostResponse updatePost(
             @PathVariable Long id,
-            @Valid @RequestBody PostUpdateRequest request,
+            @Valid @RequestPart("post") PostUpdateRequest request,
+            @RequestPart(value = "image", required = false)
+            MultipartFile image,
             Authentication authentication
-    ) {
+    ) throws IOException {
 
-        CustomUserDetails loginUser = (CustomUserDetails) authentication.getPrincipal();
+        CustomUserDetails loginUser =
+                (CustomUserDetails) authentication.getPrincipal();
 
         return postService.updatePost(
                 id,
                 request,
+                image,
                 loginUser.getUserId()
         );
     }

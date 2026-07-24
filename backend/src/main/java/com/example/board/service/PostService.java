@@ -83,8 +83,12 @@ public class PostService {
     /**
      * 게시글 수정
      */
-    public PostResponse updatePost(Long id, PostUpdateRequest request, Long userId) {
-
+    public PostResponse updatePost(
+            Long id,
+            PostUpdateRequest request,
+            MultipartFile image,
+            Long userId
+    ) throws IOException {
 
         Post post = findPost(id);
 
@@ -92,8 +96,31 @@ public class PostService {
             throw new AccessDeniedException("수정 권한이 없습니다.");
         }
 
+        // 제목/내용 수정
         post.setTitle(request.getTitle());
         post.setContent(request.getContent());
+
+        // 1. 이미지 제거 체크
+        if (request.isRemoveImage()) {
+
+            fileService.deleteFile(post.getImageUrl());
+
+            post.setImageUrl(null);
+        }
+
+        // 2. 새 이미지 업로드
+        else if (image != null && !image.isEmpty()) {
+
+            // 기존 파일 삭제
+            fileService.deleteFile(post.getImageUrl());
+
+            // 새 파일 저장
+            String imageUrl = fileService.saveFile(image);
+
+            post.setImageUrl(imageUrl);
+        }
+
+        // 아무것도 안 하면 기존 이미지 유지
 
         Post savedPost = postRepository.save(post);
 

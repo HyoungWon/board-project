@@ -16,6 +16,9 @@ public class FileService {
     @Value("${file.upload-dir}")
     private String uploadDir;
 
+    /**
+     * 파일 업로드
+     */
     public String saveFile(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             return null;
@@ -42,5 +45,21 @@ public class FileService {
 
         return "/upload/" + savedFilename;
 
+    }
+
+    /**
+     * 파일 삭제
+     */
+    public void deleteFile(String imageUrl) throws IOException {
+        if (imageUrl == null || imageUrl.isBlank()) {
+            return;
+        }
+
+        // /upload/abc.png -> abc.png
+        String filename = imageUrl.replace("/upload/", "");
+
+        Path filePath = Paths.get(uploadDir).resolve(filename);
+
+        Files.deleteIfExists(filePath);
     }
 }
