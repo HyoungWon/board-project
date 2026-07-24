@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "../api/axios";
 import formatDate from "../utils/dateUtils";
+import "../styles/PostDetail.css";
+import { toast } from "react-toastify";
 
 /*글 상세페이지 */
 function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
@@ -31,7 +33,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
     fetchComments();
   }, [postId]);
 
-  if (!post) return <div>로딩중...</div>;
+  if (!post) return <div>로그인 후 이용해주세요...</div>;
 
   const handleCommentSubmit = () => {
 
@@ -43,6 +45,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   )
   .then(() => {
 
+    toast.success("댓글이 등록되었습니다.");
     setCommentContent("");
 
     fetchComments();
@@ -57,7 +60,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
   if (!window.confirm("삭제할까요?")) return;
   axios.delete(`/posts/${postId}`)
     .then(() => {
-      alert("삭제 완료!");
+      toast.success("삭제 완료!");
       onDeleteSuccess();
       onBack(); // 목록으로 이동
     })
@@ -81,7 +84,7 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
     }
   )
   .then(() => {
-
+    toast.success("댓글이 수정되었습니다.");
     setEditingCommentId(null);
     setEditingContent("");
     fetchComments();
@@ -111,40 +114,62 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
 
 
   return (
-    <div>
-      <h2>{post.title}</h2>
-      <p>{post.content}</p>
-      <p>작성자: {post.nickname}</p>
-      <p>작성일: {formatDate(post.createdAt)}</p>
+    <div className="detail-container">
+      <h2 className="detail-title">{post.title}</h2>
+      {post.imageUrl && (
+        <img
+          className="detail-image"
+            src={`http://localhost:8080${post.imageUrl}`}
+            alt="게시글 이미지"
+        />
+      )}
+
+      <div className="detail-content">
+          {post.content}
+      </div>
+
+      <div className="detail-info">
+          <span>
+              작성자 : {post.nickname}
+          </span>
+          <span>
+              작성일 : {formatDate(post.createdAt)}
+          </span>
+          <span>
+              조회수 : {post.viewCount}
+          </span>
+      </div>
+
       {loginUser &&
       loginUser.id === post.userId && (
 
-      <>
-      <button
-      onClick={()=>onEdit(postId)}
-      >
-      수정
-      </button>
+      <div className="detail-button-group">
 
-      <button
-      onClick={handleDelete}
-      >
-      삭제
-      </button>
-      </>
+          <button
+            className="primary-button"
+              onClick={()=>onEdit(postId)}
+          >
+              수정
+          </button>
+
+          <button
+              className="danger-button"
+              onClick={handleDelete}
+          >
+              삭제
+          </button>
+
+      </div>
 
       )}
       <hr />
-      <h3>댓글</h3>
+      <h3 className="comment-title">댓글</h3>
       {
         comments.map(comment => (
 
           <div
             key={comment.id}
-            style={{
-              borderBottom: "1px solid #ddd",
-              padding: "10px 0"
-            }}
+            className="comment-card"
           >
 
             {
@@ -152,34 +177,39 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
 
               <>
 
-                <p>
-                작성자 : {loginUser.nickname}
-                </p>
+                <div className="comment-edit">
 
-                <br /><br />
+                    <div className="comment-edit-author">
+                        작성자 : {loginUser.nickname}
+                    </div>
 
-                <textarea
-                  rows="4"
-                  cols="50"
-                  value={editingContent}
-                  onChange={(e) =>
-                    setEditingContent(e.target.value)
-                  }
-                />
+                    <textarea
+                        className="comment-textarea"
+                        rows="4"
+                        value={editingContent}
+                        onChange={(e)=>
+                            setEditingContent(e.target.value)
+                        }
+                    />
 
-                <br /><br />
+                    <div className="comment-edit-buttons">
+                        <button
+                            className="primary-button"
+                            onClick={handleUpdateComment}
+                        >
+                            저장
+                        </button>
 
-                <button onClick={handleUpdateComment}>
-                  저장
-                </button>
-
-                <button
-                  onClick={() =>
-                    setEditingCommentId(null)
-                  }
-                >
-                  취소
-                </button>
+                        <button
+                            className="secondary-button"
+                            onClick={() =>
+                                setEditingCommentId(null)
+                            }
+                        >
+                            취소
+                        </button>
+                    </div>
+                </div>
 
               </>
 
@@ -187,39 +217,44 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
 
               <>
 
-                <b>{comment.nickname}</b>
+                <div className="comment-header">
+                    <b>
+                        {comment.nickname}
+                    </b>
+                </div>
 
-                <p>{comment.content}</p>
+                <div className="comment-content">
+                    {comment.content}
+                </div>
 
-                <small>
-                  {formatDate(comment.createdAt)}
-                </small>
+                <div className="comment-footer">
+                    {formatDate(comment.createdAt)}
+                </div>
 
                 <br /><br />
 
                 {loginUser && loginUser.id === comment.userId && (
                   <>
+                  <div className="comment-actions">
 
-                  <button
-                  onClick={() =>
-                      startEditComment(comment)
-                    }
-                  >
-                    수정
-                  </button>
+                      <button
+                          className="primary-button"
+                          onClick={() => startEditComment(comment)}
+                      >
+                          수정
+                      </button>
 
-                  <button
-                    onClick={() =>
-                      handleDeleteComment(comment.id)
-                    }
-                  >
-                    삭제
-                  </button>
-                    </>
+                      <button
+                          className="danger-button"
+                          onClick={() => handleDeleteComment(comment.id)}
+                      >
+                          삭제
+                      </button>
+
+                  </div>
+                  </>
                 )}
                 
-                
-
               </>
 
             }
@@ -229,34 +264,46 @@ function PostDetail({ postId, onBack, onEdit, onDeleteSuccess,loginUser }) {
         ))
       }
       <hr />
-      <h3>댓글 작성</h3>
+        <h3>댓글 작성</h3>
 
-      <br /><br />
+        {loginUser ? (
+          <div className="comment-editor">
 
-      {loginUser ? (
-        <>
-        <textarea
-          placeholder="댓글을 입력하세요."
-          rows="4"
-          cols="50"
-          value={commentContent}
-          onChange={(e) =>
-            setCommentContent(e.target.value)
-          }
-        />
-        <br /><br />
-        <button onClick={handleCommentSubmit}>
-          댓글 작성
-        </button>
-        </>
+              <textarea
+                  className="comment-textarea"
+                  placeholder="댓글을 입력하세요."
+                  rows="5"
+                  value={commentContent}
+                  onChange={(e)=>
+                      setCommentContent(e.target.value)
+                  }
+
+              />
+
+              <div className="comment-editor-buttons">
+                  <button
+                      className="primary-button"
+                      onClick={handleCommentSubmit}
+                  >
+                      댓글 작성
+                  </button>
+              </div>
+          </div>
       ) : (
-        <p>
-        로그인 후 댓글을 작성할 수 있습니다.
-        </p>
+        <div className="comment-login-message">
+            로그인 후 댓글을 작성할 수 있습니다.
+        </div>
       )}
 
       
-      <button onClick={onBack}>뒤로가기</button>
+      <div className="detail-footer">
+          <button
+              className="secondary-button"
+              onClick={onBack}
+          >
+              목록으로
+          </button>
+      </div>
     </div>
   );
 }

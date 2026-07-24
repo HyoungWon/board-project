@@ -16,4 +16,7 @@ public class PostUpdateRequest {
     @NotBlank(message="내용을 입력하세요.")
     private String content;
 
+    // 체크박스용
+    private boolean removeImage;
+
 }

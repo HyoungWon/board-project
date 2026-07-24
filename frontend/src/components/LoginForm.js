@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import axios from "../api/axios";
+import "../styles/LoginForm.css";
+import { toast } from "react-toastify";
 
 //로그인화면
 function LoginForm({ onBack, setLoginUser }) {
@@ -41,7 +43,7 @@ function LoginForm({ onBack, setLoginUser }) {
         // React 상태 저장
         setLoginUser(res.data);
 
-        alert("로그인 성공!");
+        toast.success("로그인되었습니다.");
 
         onBack();
 
@@ -50,7 +52,7 @@ function LoginForm({ onBack, setLoginUser }) {
 
       console.error(err);
 
-      alert("로그인 실패");
+      toast.error("아이디 또는 비밀번호가 올바르지 않습니다.");
 
     });
 
@@ -58,43 +60,58 @@ function LoginForm({ onBack, setLoginUser }) {
 
   return (
 
-    <div>
+      <div className="login-container">
 
-      <h2>로그인</h2>
+          <div className="login-card">
 
-      <input
-        placeholder="아이디"
-        value={loginId}
-        onChange={(e) =>
-          setLoginId(e.target.value)
-        }
-      />
+              <h2 className="login-title">
+                  로그인
+              </h2>
 
-      <br /><br />
+              <div className="login-group">
 
-      <input
-        type="password"
-        placeholder="비밀번호"
-        value={password}
-        onChange={(e) =>
-          setPassword(e.target.value)
-        }
-      />
+                  <input
+                      className="login-input"
+                      placeholder="아이디"
+                      value={loginId}
+                      onChange={(e) =>
+                          setLoginId(e.target.value)
+                      }
+                  />
 
-      <br /><br />
+                  <input
+                      className="login-input"
+                      type="password"
+                      placeholder="비밀번호"
+                      value={password}
+                      onChange={(e) =>
+                          setPassword(e.target.value)
+                      }
+                  />
 
-      <button onClick={handleLogin}>
-        로그인
-      </button>
+              </div>
 
-      <button
-        onClick={onBack}
-        style={{ marginLeft: "10px" }}
-      >
-        취소
-      </button>
+              <div className="login-button-group">
 
-    </div>
+                  <button
+                      className="secondary-button"
+                      onClick={onBack}
+                  >
+                      취소
+                  </button>
+
+                  <button
+                      className="primary-button"
+                      onClick={handleLogin}
+                  >
+                      로그인
+                  </button>
+
+              </div>
+
+          </div>
+
+      </div>
 
   );
 

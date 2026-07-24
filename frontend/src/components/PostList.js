@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "../api/axios";
 import formatDate from "../utils/dateUtils";
-import "../PostList.css";
+import "../styles/PostList.css";
+import { toast } from "react-toastify";
 
 /*글목록 */
 function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUser, setLoginUser }) {
@@ -13,18 +14,14 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
   const pageBlockSize = 5;
 
   useEffect(() => {
-    fetchPosts();
-  }, [refresh, page, searchKeyword]);
-
-  const fetchPosts = () => {
-  axios
-    .get(`http://localhost:8080/posts?page=${page}&keyword=${searchKeyword}`)
+    axios
+    .get(`/posts?page=${page}&keyword=${searchKeyword}`)
     .then(res => {
       setPosts(res.data.content);
       setTotalPages(res.data.totalPages);
     })
     .catch(err => console.error(err));
-  };
+  }, [refresh, page, searchKeyword]);
 
   const handleLogout = () => {
 
@@ -32,15 +29,24 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
         return;
     }
 
-    // 브라우저 저장 삭제
-    localStorage.removeItem("loginUser");
+    axios.post("/users/logout", {
+        refreshToken: localStorage.getItem("refreshToken")
+    })
+    .finally(() => {
 
-    // React 상태 삭제
-    setLoginUser(null);
+        localStorage.removeItem("loginUser");
 
-    alert("로그아웃 되었습니다.");
+        localStorage.removeItem("accessToken");
 
-};
+        localStorage.removeItem("refreshToken");
+
+        setLoginUser(null);
+
+        toast.success("로그아웃 완료!");
+
+    });
+
+  };
 
   const currentBlock = Math.floor(page / pageBlockSize);
 
@@ -52,11 +58,12 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
   );
 
   return (
-    <div>
-      <h2>게시글 목록</h2>
+    <div className="page-container">
+      <h2 className="page-title" >Board Project</h2>
+      <p className="page-subtitle">Spring Boot · React · JWT</p>
       {loginUser ? (
 
-          <div style={{ marginBottom: "15px" }}>
+          <div className="top-bar">
 
               <b>{loginUser.nickname}</b>님 환영합니다.
 
@@ -71,129 +78,129 @@ function PostList({ onSelectPost, onCreate, onSignup, onLogin, refresh, loginUse
 
       ) : (
 
-          <div style={{ marginBottom: "15px" }}>
-
-              <button onClick={onSignup}>
-                  회원가입
-              </button>
-
-              <button
-                  onClick={onLogin}
-                  style={{ marginLeft: "10px" }}
-              >
-                  로그인
-              </button>
-
+          <div className="top-buttons">
+              <button onClick={onSignup}> 회원가입</button>
+              <button onClick={onLogin}>로그인</button>
           </div>
 
       )}
-      {loginUser && (
-        <button onClick={onCreate}>글 작성하기</button>
-      )}
-      <div style={{ margin: "15px 0" }}>
-        <input
-          type="text"
-          placeholder="제목 검색"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            setSearchKeyword(keyword);
-            setPage(0);
-          }
-          }}
-        />
+      
+      <div className="top-bar">
+        <div className="search-box" >
+          <input
+            className="search-input"
+            type="text"
+            placeholder="제목 검색"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              setSearchKeyword(keyword);
+              setPage(0);
+            }
+            }}
+          />
 
-        <button
-          onClick={() => {
-            setSearchKeyword(keyword);
-            setPage(0);
-          }}
-        >
-          검색
-        </button>
+          <button
+            onClick={() => {
+              setSearchKeyword(keyword);
+              setPage(0);
+            }}
+          >
+            검색
+          </button>
+        </div>
+        {loginUser && (
+          <button onClick={onCreate}>글 작성하기</button>
+        )}
+      </div>
+      <div className="post-list">
+
+          {posts.map(post => (
+
+              <div
+                  key={post.id}
+                  className="post-card"
+                  onClick={() => onSelectPost(post.id)}
+              >
+
+                  {
+                      post.imageUrl ?
+
+                      <img
+                          className="post-thumbnail"
+                          src={`http://localhost:8080${post.imageUrl}`}
+                          alt=""
+                      />
+
+                      :
+
+                      <div className="empty-thumbnail">No Image</div>
+
+                  }
+
+                  <div className="post-content">
+
+                      <div className="post-title">
+
+                          {post.title}
+
+                      </div>
+
+                      <div className="post-meta">
+
+                          <span>{post.nickname}</span>
+
+                          <span>{formatDate(post.createdAt)}</span>
+
+                          <span>조회수 {post.viewCount}</span>
+
+                      </div>
+
+                  </div>
+
+              </div>
+
+          ))}
+
       </div>
 
-      <table
-        className="post-table"
-        border="1"
-        cellPadding="10"
+      <div className="pagination">
+        <button
+          disabled={currentBlock === 0}
+          onClick={() =>
+            setPage((currentBlock - 1) * pageBlockSize)
+          }
         >
-          <thead>
-            <tr>
-              <th width="8%">번호</th>
-              <th >제목</th>
-              <th width="15%">작성자</th>
-              <th width="20%">작성일</th>
-              <th width="10%">조회수</th>
-            </tr>
-          </thead>
-          <tbody>
-            {posts.map(post => (
-              <tr
-                key={post.id}
-              >
-                <td align="center">{post.id}</td>
+          ◀
+        </button>
 
-                <td
-                 className="post-title"
-                 onClick={() => onSelectPost(post.id)} 
-                >
-                  {post.title}
-                </td>
+        {Array.from(
+          { length: endPage - startPage },
+          (_, i) => startPage + i
+        ).map(pageNumber => (
+          <button
+            className={
+                page===pageNumber
+                ?"active-page"
+                :""
+            }
+            key={pageNumber}
+            onClick={() => setPage(pageNumber)}
+          >
+            {pageNumber + 1}
+          </button>
+        ))}
 
-                <td align="center">{post.nickname}</td>
-
-                <td align="center">
-                  {formatDate(post.createdAt)}
-                </td>
-
-                <td align="center">
-                  {post.viewCount}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-      </table>
-      <div style={{ marginTop: "20px" }}>
-  <button
-    disabled={currentBlock === 0}
-    onClick={() =>
-      setPage((currentBlock - 1) * pageBlockSize)
-    }
-  >
-    ◀
-  </button>
-
-  {Array.from(
-    { length: endPage - startPage },
-    (_, i) => startPage + i
-  ).map(pageNumber => (
-    <button
-      key={pageNumber}
-      onClick={() => setPage(pageNumber)}
-      style={{
-        margin: "0 3px",
-        padding: "5px 10px",
-        backgroundColor:
-          page === pageNumber ? "#ddd" : "white",
-        border: "1px solid #ccc",
-        cursor: "pointer"
-      }}
-    >
-      {pageNumber + 1}
-    </button>
-  ))}
-
-  <button
-    disabled={endPage >= totalPages}
-    onClick={() =>
-      setPage((currentBlock + 1) * pageBlockSize)
-    }
-  >
-    ▶
-  </button>
-</div>
+        <button
+          disabled={endPage >= totalPages}
+          onClick={() =>
+            setPage((currentBlock + 1) * pageBlockSize)
+          }
+        >
+          ▶
+        </button>
+      </div>
     </div>
   );
 }

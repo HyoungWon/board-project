@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import axios from "../api/axios";
+import "../styles/SignupForm.css";
+import { toast } from "react-toastify";
 
 function SignupForm({ onBack }) {
 
@@ -13,7 +15,7 @@ function SignupForm({ onBack }) {
 
         if (!checked) {
 
-            alert("아이디 중복확인을 해주세요.");
+            toast.error("이미 사용중인 아이디입니다.");
 
             return;
 
@@ -24,12 +26,12 @@ function SignupForm({ onBack }) {
             !password ||
             !nickname
         ) {
-            alert("모든 항목을 입력하세요.");
+            toast.error("모든 항목을 입력하세요.");
             return;
         }
 
         if (password !== passwordCheck) {
-            alert("비밀번호가 일치하지 않습니다.");
+            toast.error("비밀번호가 일치하지 않습니다.");
             return;
         }
 
@@ -43,7 +45,7 @@ function SignupForm({ onBack }) {
         )
         .then(() => {
 
-            alert("회원가입 완료!");
+            toast.success("회원가입 완료!");
 
             onBack();
 
@@ -52,7 +54,7 @@ function SignupForm({ onBack }) {
 
             console.error(err);
 
-            alert("회원가입 실패");
+            toast.error("회원가입 실패");
 
         });
 
@@ -61,7 +63,7 @@ function SignupForm({ onBack }) {
     const handleCheckId = () => {
 
     if (!loginId) {
-        alert("아이디를 입력하세요.");
+        toast.error("아이디를 입력하세요.");
         return;
     }
 
@@ -73,13 +75,13 @@ function SignupForm({ onBack }) {
 
             if (res.data) {
 
-                alert("사용 가능한 아이디입니다.");
+                toast.success("사용 가능한 아이디입니다.");
 
                 setChecked(true);
 
             } else {
 
-                alert("이미 사용중인 아이디입니다.");
+                toast.error("이미 사용중인 아이디입니다.");
 
                 setChecked(false);
 
@@ -92,63 +94,87 @@ function SignupForm({ onBack }) {
 
     return (
 
-        <div>
+        <div className="signup-container">
 
-            <h2>회원가입</h2>
+            <div className="signup-card">
 
-            <input
-                placeholder="아이디"
-                value={loginId}
-                onChange={(e)=>{
-                    setLoginId(e.target.value);
-                    setChecked(false);
-                }}
-            />
-            <button
-                onClick={handleCheckId}
-                style={{marginLeft:"10px"}}
-            >
-                중복확인
-            </button>
+                <h2 className="signup-title">
+                    회원가입
+                </h2>
 
-            <br/><br/>
+                <div className="signup-group">
 
-            <input
-                type="password"
-                placeholder="비밀번호"
-                value={password}
-                onChange={(e)=>setPassword(e.target.value)}
-            />
+                    <div className="signup-id-row">
 
-            <br/><br/>
+                        <input
+                            className="signup-input"
+                            placeholder="아이디"
+                            value={loginId}
+                            onChange={(e)=>{
+                                setLoginId(e.target.value);
+                                setChecked(false);
+                            }}
+                        />
 
-            <input
-                type="password"
-                placeholder="비밀번호 확인"
-                value={passwordCheck}
-                onChange={(e)=>setPasswordCheck(e.target.value)}
-            />
+                        <button
+                            className="secondary-button"
+                            onClick={handleCheckId}
+                        >
+                            중복확인
+                        </button>
 
-            <br/><br/>
+                    </div>
 
-            <input
-                placeholder="닉네임"
-                value={nickname}
-                onChange={(e)=>setNickname(e.target.value)}
-            />
+                    <input
+                        className="signup-input"
+                        type="password"
+                        placeholder="비밀번호"
+                        value={password}
+                        onChange={(e)=>
+                            setPassword(e.target.value)
+                        }
+                    />
 
-            <br/><br/>
+                    <input
+                        className="signup-input"
+                        type="password"
+                        placeholder="비밀번호 확인"
+                        value={passwordCheck}
+                        onChange={(e)=>
+                            setPasswordCheck(e.target.value)
+                        }
+                    />
 
-            <button onClick={handleSignup}>
-                회원가입
-            </button>
+                    <input
+                        className="signup-input"
+                        placeholder="닉네임"
+                        value={nickname}
+                        onChange={(e)=>
+                            setNickname(e.target.value)
+                        }
+                    />
 
-            <button
-                onClick={onBack}
-                style={{marginLeft:"10px"}}
-            >
-                취소
-            </button>
+                </div>
+
+                <div className="signup-button-group">
+
+                    <button
+                        className="secondary-button"
+                        onClick={onBack}
+                    >
+                        취소
+                    </button>
+
+                    <button
+                        className="primary-button"
+                        onClick={handleSignup}
+                    >
+                        회원가입
+                    </button>
+
+                </div>
+
+            </div>
 
         </div>
 

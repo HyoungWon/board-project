@@ -1,0 +1,94 @@
+.form-container{
+    max-width:900px;
+    margin:40px auto;
+    padding:20px;
+}
+
+.form-card{
+    background:white;
+    border-radius:16px;
+    padding:35px;
+    box-shadow:0 6px 25px rgba(0,0,0,.08);
+}
+
+.form-title{
+    font-size:32px;
+    margin-bottom:30px;
+    font-weight:bold;
+}
+
+.title-input{
+    width:100%;
+    border:none;
+    border-bottom:2px solid #ddd;
+    font-size:28px;
+    padding:15px 0;
+    outline:none;
+    margin-bottom:30px;
+}
+
+.title-input:focus{
+    border-color:#3b82f6;
+}
+
+.content-input{
+    width:100%;
+    min-height:350px;
+    resize:vertical;
+    border:none;
+    outline:none;
+    font-size:17px;
+    line-height:1.8;
+}
+
+.upload-area{
+    margin-top:30px;
+}
+
+.upload-button{
+    display:inline-block;
+    background:#f5f5f5;
+    border-radius:8px;
+    padding:12px 20px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.upload-button:hover{
+    background:#e8e8e8;
+}
+
+.preview-wrapper{
+    margin-top:20px;
+}
+
+.preview-image{
+    width:100%;
+    max-height:400px;
+    object-fit:cover;
+    border-radius:12px;
+}
+
+.writer-box{
+    margin-top:30px;
+    color:#666;
+}
+
+.button-group{
+    margin-top:35px;
+    display:flex;
+    justify-content:flex-end;
+    gap:12px;
+}
+
+.remove-image{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    margin-top:15px;
+
+}
